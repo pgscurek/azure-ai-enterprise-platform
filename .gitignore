@@ -1,0 +1,10 @@
+# Ignore local Terraform state and override files
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+.terraform.lock.hcl
+
+# Ignore IS-specific files
+.DS_Store
+Thumbs.db
