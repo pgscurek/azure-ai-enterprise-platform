@@ -1,0 +1,55 @@
+name: "OpenTofu Validation Pipeline"
+
+# 1. Trigger the workflow on every push or pull request to the main branch
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# 2. Crucial for OIDC: Grant the runner permission to request a dynamic JWT token from GitHub
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  validate-infrastructure:
+    name: "Lint, Validate, and Plan"
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Pull the infrastructure code down onto the ephemeral runner disk
+      - name: "Checkout Source Code"
+        uses: actions/checkout@v4
+
+      # Step 2: Authenticate securely to Azure via passwordless OIDC federation
+      - name: "Log in to Azure via OIDC"
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Step 3: Install the OpenTofu binary on the runner
+      - name: "Setup OpenTofu"
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: "1.7.2" # Pins a stable, modern version
+
+      # Step 4: Initialize the working directory to pull down Azure providers
+      - name: "OpenTofu Init"
+        run: tofu init
+
+      # Step 5: Check HCL syntax format (Fails if code is sloppy or malformed)
+      - name: "OpenTofu Format Check"
+        run: tofu fmt -check
+
+      # Step 6: Validate the structural integrity of the resource dependency graph
+      - name: "OpenTofu Validate"
+        run: tofu validate
+
+      # Step 7: Run a speculative dry-run execution plan
+      - name: "OpenTofu Speculative Plan"
+        run: tofu plan -no-color
