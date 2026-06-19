@@ -2,7 +2,7 @@
 terraform {
   required_providers {
     azurerm = {
-      source = "hashicorp/azurerm"
+      source  = "hashicorp/azurerm"
       version = "~> 3.0"
     }
   }
@@ -57,7 +57,7 @@ resource "azurerm_kubernetes_cluster" "capstone_aks" {
     name       = "default"
     node_count = 1
     #    vm_size    = "Standard_D4as_v5" # 4 vCPUs, 16GB RAM (needed to host local LLMs comfortably later)
-    vm_size    = "Standard_B4ms" # Burstable family (4 cvpus, 16GB RAM)
+    vm_size = "Standard_B4ms" # Burstable family (4 cvpus, 16GB RAM)
     # B-series credits accumulate during idle times, making it perfect and cheap for labs.
 
     # Crucial: Link this cluster node pool directly to your compute subnet
@@ -69,13 +69,13 @@ resource "azurerm_kubernetes_cluster" "capstone_aks" {
     type = "SystemAssigned"
   }
 
-# Configure advanced Azure CNI networking and define internal service ranges
+  # Configure advanced Azure CNI networking and define internal service ranges
   network_profile {
-    network_plugin     = "azure"
-    load_balancer_sku  = "standard"
-    
+    network_plugin    = "azure"
+    load_balancer_sku = "standard"
+
     # New Explicit Blocks:
-    service_cidr       = "10.240.0.0/16" # Internal K8s service routing (No overlap with 10.0.0.0/16)
-    dns_service_ip     = "10.240.0.10"   # CoreDNS IP inside the service range (Must end in .10 per Azure standard)
+    service_cidr   = "10.240.0.0/16" # Internal K8s service routing (No overlap with 10.0.0.0/16)
+    dns_service_ip = "10.240.0.10"   # CoreDNS IP inside the service range (Must end in .10 per Azure standard)
   }
 }
