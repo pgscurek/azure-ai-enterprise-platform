@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-ai-frontend
+  namespace: default
+  labels:
+    app: ai-platform
+    tier: frontend
+spec:
+  # Tell the ReplicaSet to maintain exactly 2 running instances for high availability
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ai-platform
+      tier: frontend
+  # The Pod Template starts here
+  template:
+    metadata:
+      labels:
+        app: ai-platform
+        tier: frontend
+    spec:
+      containers:
+        - name: web-ui
+          image: nginx:1.25-alpine # Pulls a highly optimized, lean container image
+          ports:
+            - containerPort: 80
+          resources:
+            # Enforces strict cgroup resource constraints at the host kernel layer
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "256m"
