@@ -4,13 +4,11 @@ metadata:
   name: enterprise-ai-ingress
   namespace: default
   annotations:
-    # Specifies that the standard Nginx Ingress engine should execute this rule
-    kubernetes.io/ingress.class: "nginx"
-    # Enables slick enterprise features like automatic URL trailing-slash normalization
     nginx.ingress.kubernetes.io/rewrite-target: /
 spec:
+  # The native hook pointing directly to the Nginx engine we just deployed
+  ingressClassName: nginx
   rules:
-    # Define the public DNS hostname for your platform sandbox
     - host: portal.enterprise-ai.net
       http:
         paths:
@@ -18,7 +16,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                # Tells Ingress exactly which internal Service to shoot the traffic to
                 name: enterprise-ai-frontend-svc
                 port:
                   number: 80
