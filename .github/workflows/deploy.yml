@@ -1,0 +1,45 @@
+name: "Infrastructure Deployment (CD)"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.tf' # Executed ONLY if infrastructure definition files are altered
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  tofu-apply:
+    name: "OpenTofu Automated Apply"
+    runs-on: ubuntu-latest
+    
+    # Concurrency locking avoids race conditions. If two rapid merges happen,
+    # GitHub sequentially chains them instead of colliding mid-execution.
+    concurrency: production_infrastructure
+
+    steps:
+      - name: "Checkout Code"
+        uses: actions/checkout@v4
+
+      - name: "Setup OpenTofu"
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.8.1
+
+      - name: "Log in to Azure via OIDC"
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: "OpenTofu Init"
+        run: tofu init
+
+      # Because this runs on a validated, merged commit to main, 
+      # we pass the auto-approve flag to complete the execution natively.
+      - name: "OpenTofu Apply"
+        run: tofu apply -auto-approve
